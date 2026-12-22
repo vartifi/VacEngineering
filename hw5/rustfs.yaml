@@ -1,0 +1,65 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rustfs-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rustfs
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: rustfs}
+  template:
+    metadata:
+      labels: {app: rustfs}
+    spec:
+      initContainers:
+        - name: prepare
+          image: &rustfs rustfs/rustfs@sha256:1803faef57627e2d9c2e7d89d655d712ddded5389040054987163043fecb6a3c
+          command: ["sh", "-ec", "mkdir -p /data/disk1 /data/disk2 /data/disk3 /data/disk4; chown 10001:10001 /data/disk*"]
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - {name: data, mountPath: /data}
+      containers:
+        - name: rustfs
+          image: *rustfs
+          env:
+            - {name: RUSTFS_VOLUMES, value: "/data/disk1 /data/disk2 /data/disk3 /data/disk4"}
+            - {name: RUSTFS_STORAGE_CLASS_STANDARD, value: "EC:2"}
+            - {name: RUSTFS_UNSAFE_BYPASS_DISK_CHECK, value: "true"}
+            - {name: RUSTFS_CONSOLE_ENABLE, value: "false"}
+            - name: RUSTFS_ACCESS_KEY
+              valueFrom:
+                secretKeyRef: {name: s3, key: AWS_ACCESS_KEY_ID}
+            - name: RUSTFS_SECRET_KEY
+              valueFrom:
+                secretKeyRef: {name: s3, key: AWS_SECRET_ACCESS_KEY}
+          ports:
+            - {name: s3, containerPort: 9000}
+          readinessProbe:
+            httpGet: {path: /health, port: s3}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: rustfs-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rustfs
+spec:
+  selector: {app: rustfs}
+  ports:
+    - {name: s3, port: 9000, targetPort: s3}

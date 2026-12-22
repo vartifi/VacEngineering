@@ -1,0 +1,42 @@
+job.batch/pairs-oom created
+job.batch/pairs-oom condition met
+NAME              REASON      EXIT
+pairs-oom-h5j6v   OOMKilled   137
+job.batch/pairs-single created
+job.batch/pairs-single condition met
+Часть 1/1: байты [0, 53754299), PHP-вакансий 191
+s3://hh-lake/hw5/single.csv: 191 вакансий, 1711 пар, 3643 вхождений
+Топ-10 совпал с HW3; сверены все пары
+mysql + php: 67
+git + php: 51
+laravel + php: 45
+git + mysql: 36
+php + postgresql: 32
+php + symfony: 32
+javascript + php: 31
+docker + php: 29
+php + sql: 28
+laravel + mysql: 26
+Пик памяти cgroup: 49.9 МиБ; RSS Python: 51.7 МиБ
+job.batch/pairs-tuned created
+job.batch/pairs-tuned condition met
+NAME                REQUEST   LIMIT   REASON
+pairs-tuned-m7t42   56Mi      64Mi    Completed
+Часть 1/1: байты [0, 53754299), PHP-вакансий 191
+s3://hh-lake/hw5/single.csv: 191 вакансий, 1711 пар, 3643 вхождений
+Топ-10 совпал с HW3; сверены все пары
+mysql + php: 67
+git + php: 51
+laravel + php: 45
+git + mysql: 36
+php + postgresql: 32
+php + symfony: 32
+javascript + php: 31
+docker + php: 29
+php + sql: 28
+laravel + mysql: 26
+Пик памяти cgroup: 46.7 МиБ; RSS Python: 52.2 МиБ
+JOB            CPU_REQUEST   CPU_LIMIT   MEM_REQUEST   MEM_LIMIT   REASON      EXIT
+pairs-oom      100m          500m        16Mi          32Mi        OOMKilled   137
+pairs-single   100m          500m        64Mi          128Mi       Completed   0
+pairs-tuned    100m          500m        56Mi          64Mi        Completed   0

@@ -1,0 +1,6 @@
+NAME                          READY   STATUS    RESTARTS   AGE   IP           NODE                    NOMINATED NODE   READINESS GATES
+pod/rustfs-54fdcbf756-qhvvj   1/1     Running   0          65s   10.244.0.8   vac-hw5-control-plane   <none>           <none>
+NAME          STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+rustfs-data   Bound    pvc-cf972ba5-1789-4aeb-9386-8222db560fa9   1Gi        RWO            standard       <unset>                 65s
+s3://hh-lake/vacancies.ndjson: 53754299 байт; копия совпала побайтово
+s3://hh-lake/hw3/skills-2.csv: 47525 байт; копия совпала побайтово

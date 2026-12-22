@@ -1,0 +1,40 @@
+priorityclass.scheduling.k8s.io/hw5-low created
+priorityclass.scheduling.k8s.io/hw5-high created
+namespace/hw5-quota created
+resourcequota/cpu-budget created
+NODE                    CPU
+vac-hw5-control-plane   20
+pod/low created
+pod/low condition met
+pod/waiting created
+pod/waiting condition met
+NAME      READY   STATUS    RESTARTS   AGE
+low       1/1     Running   0          1s
+waiting   0/1     Pending   0          0s
+LAST SEEN   TYPE      REASON             OBJECT        MESSAGE
+0s          Warning   FailedScheduling   Pod/waiting   0/1 nodes are available: 1 Insufficient cpu. preemption: 0/1 nodes are available: 1 Insufficient cpu.
+pod/high created
+pod/high condition met
+NAME      READY   STATUS    RESTARTS   AGE
+high      1/1     Running   0          1s
+waiting   0/1     Pending   0          2s
+LAST SEEN   TYPE     REASON      OBJECT    MESSAGE
+3s          Normal   Scheduled   Pod/low   Successfully assigned hw5/low to vac-hw5-control-plane
+3s          Normal   Pulled      Pod/low   Container image "vac-hw5:1" already present on machine
+3s          Normal   Created     Pod/low   Created container: wait
+3s          Normal   Started     Pod/low   Started container wait
+1s          Normal   Preempted   Pod/low   Preempted by pod 24ffe7b8-5139-4784-b11b-788c22c94d6c on node vac-hw5-control-plane
+1s          Normal   Killing     Pod/low   Stopping container wait
+LAST SEEN   TYPE      REASON             OBJECT     MESSAGE
+1s          Warning   FailedScheduling   Pod/high   0/1 nodes are available: 1 Insufficient cpu.
+1s          Normal    Scheduled          Pod/high   Successfully assigned hw5/high to vac-hw5-control-plane
+1s          Normal    Pulled             Pod/high   Container image "vac-hw5:1" already present on machine
+1s          Normal    Created            Pod/high   Created container: wait
+1s          Normal    Started            Pod/high   Started container wait
+pod/quota-first created
+Name:         cpu-budget
+Namespace:    hw5-quota
+Resource      Used  Hard
+--------      ----  ----
+requests.cpu  600m  1
+Error from server (Forbidden): pods "quota-second" is forbidden: exceeded quota: cpu-budget, requested: requests.cpu=600m, used: requests.cpu=600m, limited: requests.cpu=1
