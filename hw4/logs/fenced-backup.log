@@ -1,0 +1,9 @@
+INFO Connecting to 127.0.0.1(127.0.0.1):22182, use_ssl: False
+INFO Zookeeper connection established, state: CONNECTED
+LEADER backup эпоха=2 monotonic_ns=511307078606548
+CHECKPOINT чанков=20 offset=5241795 вакансий=20
+INFO Found credentials in environment variables.
+RESULT вакансий=191 пар=1711 вхождений=3643
+backup записал результат, версия=1
+INFO Closing connection to 127.0.0.1:22182
+INFO Zookeeper session closed, state: CLOSED

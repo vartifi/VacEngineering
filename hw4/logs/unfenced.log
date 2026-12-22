@@ -1,0 +1,9 @@
+FENCING=0 root=/vac-hw4/unfenced-fe4ed628
+PAUSE_READY чанков=20 offset=5241795
+SIGSTOP primary monotonic_ns=511255143937074
+LEADER backup эпоха=2 monotonic_ns=511266107991705
+Время смены лидера: 10.964 с
+Запасной координатор завершил расчёт. Версия указателя=1
+SIGCONT primary, пауза 40.000 с
+Указатель: writer=primary epoch=1 version=2
+Полная сверка с HW3: 191 вакансия, 1711 пар, 3643 вхождения
