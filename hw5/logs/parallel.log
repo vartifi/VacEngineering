@@ -1,0 +1,30 @@
+job.batch/pairs-map created
+job.batch/pairs-map condition met
+NAME                READY   STATUS      RESTARTS   AGE   IP            NODE                    NOMINATED NODE   READINESS GATES
+pairs-map-0-4lcbb   0/1     Completed   0          5s    10.244.0.11   vac-hw5-control-plane   <none>           <none>
+pairs-map-1-gnvtq   0/1     Completed   0          5s    10.244.0.12   vac-hw5-control-plane   <none>           <none>
+pairs-map-2-7nmkx   0/1     Completed   0          5s    10.244.0.13   vac-hw5-control-plane   <none>           <none>
+pairs-map-3-4qbdz   0/1     Completed   0          4s    10.244.0.14   vac-hw5-control-plane   <none>           <none>
+[pod/pairs-map-1-gnvtq/pairs] Часть 2/4: байты [13438574, 26877149), PHP-вакансий 51
+[pod/pairs-map-1-gnvtq/pairs] Пик памяти cgroup: 46.5 МиБ; RSS Python: 51.4 МиБ
+[pod/pairs-map-2-7nmkx/pairs] Часть 3/4: байты [26877149, 40315724), PHP-вакансий 42
+[pod/pairs-map-2-7nmkx/pairs] Пик памяти cgroup: 49.4 МиБ; RSS Python: 51.3 МиБ
+[pod/pairs-map-3-4qbdz/pairs] Часть 4/4: байты [40315724, 53754299), PHP-вакансий 47
+[pod/pairs-map-3-4qbdz/pairs] Пик памяти cgroup: 48.5 МиБ; RSS Python: 51.9 МиБ
+[pod/pairs-map-0-4lcbb/pairs] Часть 1/4: байты [0, 13438574), PHP-вакансий 51
+[pod/pairs-map-0-4lcbb/pairs] Пик памяти cgroup: 45.3 МиБ; RSS Python: 51.3 МиБ
+job.batch/pairs-reduce created
+job.batch/pairs-reduce condition met
+s3://hh-lake/hw5/reduce.csv: 191 вакансий, 1711 пар, 3643 вхождений
+Топ-10 совпал с HW3; сверены все пары
+mysql + php: 67
+git + php: 51
+laravel + php: 45
+git + mysql: 36
+php + postgresql: 32
+php + symfony: 32
+javascript + php: 31
+docker + php: 29
+php + sql: 28
+laravel + mysql: 26
+Пик памяти cgroup: 44.5 МиБ; RSS Python: 52.0 МиБ

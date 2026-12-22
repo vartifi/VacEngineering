@@ -1,0 +1,198 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T2A]{fontenc}
+\usepackage[russian]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\usepackage{booktabs,array,enumitem,tabularx,fvextra,xcolor,caption,microtype,xurl}
+\usepackage[unicode,hidelinks]{hyperref}
+\geometry{top=2cm,bottom=2cm,left=2cm,right=2cm}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\DefineVerbatimEnvironment{Code}{Verbatim}{fontsize=\footnotesize,breaklines=true,breakanywhere=true,breaksymbolleft={},breaksymbolright={},frame=single,rulecolor=\color{black!25},framesep=4pt}
+\urlstyle{same}
+
+\hypersetup{pdftitle={Домашнее задание №5. Управление ресурсами в Kubernetes}}
+\newcommand{\screenshot}[2]{%
+  \IfFileExists{#1}{%
+    \begin{figure}[htbp]
+      \centering
+      \includegraphics[width=.94\linewidth,height=.53\textheight,keepaspectratio]{#1}
+      \caption{#2}
+    \end{figure}}{}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+{\small
+ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ АВТОНОМНОЕ\\
+ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ\\
+ВЫСШЕГО ОБРАЗОВАНИЯ\\
+"НАЦИОНАЛЬНЫЙ ИССЛЕДОВАТЕЛЬСКИЙ УНИВЕРСИТЕТ ИТМО"\par}
+\vspace*{.22\textheight}
+{\large Отчёт по домашнему заданию №5\par}
+{\Large\bfseries Управление ресурсами в Kubernetes\par}
+\medskip
+Инженерия данных
+\vspace*{.18\textheight}
+\begin{flushright}
+\textbf{Выполнил работу}\\
+Зырянов Виталий Александрович\\
+ИСУ 465994\\
+Практический поток J3311
+\end{flushright}
+\vfill
+Санкт-Петербург\\
+2026
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\section{Кластер и ограничение памяти}
+
+Кластер Kubernetes v1.33.1 запущен через kind на одном узле.
+Образ \texttt{vac-hw5:1} собран из \texttt{hw5/Dockerfile} и загружен
+на узел. В расчёте использован вариант №5 из HW3, PHP-разработчики.
+Программа фильтрует вакансии по слову PHP в названии, нормализует
+ключевые навыки и считает неупорядоченные пары.
+
+В одиночных Job источник данных находился во внешнем RustFS из HW3.
+Для контейнера с расчётом во всех трёх запусках указаны запрос CPU
+100m и предел CPU 500m. При лимите памяти 32~МиБ контейнер завершился
+с причиной \texttt{OOMKilled} и кодом 137.
+
+\noindent\begin{tabularx}{\linewidth}{@{}lrrrY@{}}
+\toprule
+Job & Запрос, МиБ & Предел, МиБ & Пик, МиБ & Итог \\
+\midrule
+\texttt{pairs-oom} & 16 & 32 & - & OOMKilled, код 137 \\
+\texttt{pairs-single} & 64 & 128 & 49{,}9 & Completed \\
+\texttt{pairs-tuned} & 56 & 64 & 46{,}7 & Completed \\
+\bottomrule
+\end{tabularx}
+
+Пик взят из \texttt{memory.peak} cgroup контейнера. После первого
+успешного запуска выбрал лимит 64~МиБ, примерно на 14~МиБ выше
+измеренного пика. Повторный запуск с этим лимитом завершился
+успешно. Для параллельных подов использованы тот же запрос и предел.
+
+\screenshot{screenshots/memory.png}{Остановка по памяти, измерение пика и повторный запуск.}
+
+\clearpage
+\section{RustFS в кластере и параллельный расчёт}
+
+RustFS запущен как Deployment с одним подом. Четыре директории данных
+находятся на одном томе, выделенном через PVC. Для доступа между подами
+используется Service \texttt{rustfs}. Из исходного хранилища перенесены
+объект \texttt{vacancies.ndjson} размером 53\,754\,299 байт и
+\texttt{hw3/skills-2.csv}. Обе копии сверены побайтово.
+
+Indexed Job запустил четыре пода. Каждый под отвечает за вакансии,
+начало строки которых попало в его байтовый диапазон. При чтении
+не с начала объекта под начинает с байта перед своей границей
+и пропускает первый фрагмент строки. Последняя строка читается
+целой, даже если заканчивается за границей диапазона.
+Частичные счётчики записываются в RustFS. После завершения четырёх
+подов отдельный Job складывает частоты.
+
+\noindent\begin{tabular}{@{}crr@{}}
+\toprule
+Часть & Интервал байтов & PHP-вакансий \\
+\midrule
+1 & \([0,13\,438\,574)\) & 51 \\
+2 & \([13\,438\,574,26\,877\,149)\) & 51 \\
+3 & \([26\,877\,149,40\,315\,724)\) & 42 \\
+4 & \([40\,315\,724,53\,754\,299)\) & 47 \\
+\bottomrule
+\end{tabular}
+
+Итоговый CSV совпал с HW3 побайтово. Обработана 191 PHP-вакансия,
+всего 1711 уникальных пар и 3643 вхождения. Ниже показан
+топ-10. При равной частоте пары упорядочены по названиям навыков.
+
+\begin{center}
+\begin{tabular}{@{}lrlr@{}}
+\toprule
+Пара & Частота & Пара & Частота \\
+\midrule
+mysql + php & 67 & php + symfony & 32 \\
+git + php & 51 & javascript + php & 31 \\
+laravel + php & 45 & docker + php & 29 \\
+git + mysql & 36 & php + sql & 28 \\
+php + postgresql & 32 & laravel + mysql & 26 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\screenshot{screenshots/parallel.png}{Четыре части файла и сверка итогового топ-10 с HW3.}
+
+\section{Планирование и квота}
+
+На узле было доступно 20 CPU. Для этого опыта поды запускали
+\texttt{sleep}, чтобы удерживать заявленные ресурсы, не создавая
+вычислительной нагрузки. При размещении пода \texttt{low}
+с приоритетом 10 планировщик учёл заявку на 11 CPU. Под \texttt{waiting} с таким же запросом
+и приоритетом остался в \texttt{Pending}. Планировщик указал
+\texttt{FailedScheduling: Insufficient cpu}.
+
+Под \texttt{high} запросил 11 CPU с приоритетом 100. Для
+\texttt{low} появилось событие \texttt{Preempted}, после чего
+\texttt{high} перешёл в \texttt{Running}. \texttt{waiting}
+продолжил ждать.
+
+В отдельном пространстве имён \texttt{hw5-quota} установлен суммарный
+предел запросов CPU 1000m. Первый под запросил 600m и был принят.
+При создании второго пода запросы составили бы 1200m. API Kubernetes
+отклонил запрос с \texttt{Forbidden: exceeded quota}.
+
+\screenshot{screenshots/scheduling.png}{Ожидание CPU, вытеснение и отказ из-за квоты.}
+
+\clearpage
+\section{Соответствия YARN, Mesos и Kubernetes}
+
+\noindent\begin{tabularx}{\linewidth}{@{}lYYY@{}}
+\toprule
+Роль & YARN & Mesos & Kubernetes \\
+\midrule
+Ресурсы кластера & ResourceManager & Master & API и \texttt{kube-scheduler} \\
+Работа на узле & NodeManager & Agent & kubelet и среда исполнения контейнеров \\
+Управление задачами & ApplicationMaster & Планировщик фреймворка и executor & Контроллер Job создаёт поды и отслеживает завершение \\
+Единица размещения & Container с выделенными ресурсами & Задача фреймворка & Pod с запросами контейнеров \\
+\bottomrule
+\end{tabularx}
+
+В YARN приложение через ApplicationMaster запрашивает контейнеры,
+а ResourceManager выделяет их с учётом политики очереди.
+В Mesos мастер предлагает свободные ресурсы, после чего планировщик
+фреймворка решает, принять предложение или отказаться и какие
+задачи запустить. В Kubernetes контроллер Job создаёт поды,
+а kube-scheduler привязывает их к узлам по запросам, ограничениям
+размещения и приоритету. Контроллер Job выполняет часть роли
+ApplicationMaster, связанную с жизненным циклом задач.
+
+Kubernetes проверяет квоту пространства имён при допуске пода,
+ещё до планирования. Запрос CPU учитывается при размещении,
+а лимит памяти применяется к запущенному контейнеру. В опыте это
+дало три разных результата: ожидание ресурса, вытеснение пода
+и отказ создать под из-за квоты.
+
+\section*{Список источников}
+
+\begin{enumerate}
+  \item Репозиторий работы. \par\url{https://github.com/vartifi/VacEngineering}
+  \item Лекция 5 курса "Инженерия данных". Менеджеры ресурсов YARN и Mesos.
+  \item Kubernetes, ограничения ресурсов, приоритеты и квоты.
+    \par\url{https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/}
+    \par\url{https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/}
+    \par\url{https://kubernetes.io/docs/concepts/policy/resource-quotas/}
+  \item Apache Hadoop YARN. \par\url{https://hadoop.apache.org/docs/current/hadoop-yarn/hadoop-yarn-site/YARN.html}
+  \item Архитектура Apache Mesos. \par\url{https://mesos.apache.org/documentation/latest/architecture/}
+\end{enumerate}
+\end{document}

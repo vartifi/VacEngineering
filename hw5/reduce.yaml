@@ -1,0 +1,21 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pairs-reduce
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: pairs
+          image: vac-hw5:1
+          imagePullPolicy: Never
+          args: [reduce, "4"]
+          envFrom:
+            - secretRef: {name: s3}
+          env:
+            - {name: S3_ENDPOINT, value: "http://rustfs:9000"}
+          resources:
+            requests: {cpu: 100m, memory: 56Mi}
+            limits: {cpu: 500m, memory: 64Mi}

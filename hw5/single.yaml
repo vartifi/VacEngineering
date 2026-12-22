@@ -1,0 +1,20 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pairs-single
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: pairs
+          image: vac-hw5:1
+          imagePullPolicy: Never
+          args: [single]
+          envFrom:
+            - secretRef: {name: s3}
+            - configMapRef: {name: external-s3}
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 128Mi}
