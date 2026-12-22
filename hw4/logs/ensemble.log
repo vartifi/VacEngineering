@@ -1,0 +1,77 @@
+$ docker compose ps
+NAME            IMAGE             COMMAND                  SERVICE   CREATED         STATUS         PORTS
+vac-hw4-zk1-1   zookeeper:3.9.6   "/docker-entrypoint.…"   zk1       6 minutes ago   Up 6 minutes   2888/tcp, 3888/tcp, 8080/tcp, 127.0.0.1:22181->2181/tcp
+vac-hw4-zk2-1   zookeeper:3.9.6   "/docker-entrypoint.…"   zk2       6 minutes ago   Up 3 minutes   2888/tcp, 3888/tcp, 8080/tcp, 127.0.0.1:22182->2181/tcp
+vac-hw4-zk3-1   zookeeper:3.9.6   "/docker-entrypoint.…"   zk3       6 minutes ago   Up 3 minutes   2888/tcp, 3888/tcp, 8080/tcp, 127.0.0.1:22183->2181/tcp
+=== Три сервера ===
+$ zkServer.sh status (zk1)
+ZooKeeper JMX enabled by default
+Using config: /conf/zoo.cfg
+Client port found: 2181. Client address: localhost. Client SSL: false.
+Mode: follower
+myid=1
+$ zkServer.sh status (zk2)
+ZooKeeper JMX enabled by default
+Using config: /conf/zoo.cfg
+Client port found: 2181. Client address: localhost. Client SSL: false.
+Mode: leader
+myid=2
+$ zkServer.sh status (zk3)
+ZooKeeper JMX enabled by default
+Using config: /conf/zoo.cfg
+Client port found: 2181. Client address: localhost. Client SSL: false.
+Mode: follower
+myid=3
+=== Остановка zk3, остаётся кворум ===
+ Container vac-hw4-zk3-1 Stopping
+ Container vac-hw4-zk3-1 Stopped
+$ zkServer.sh status (zk1)
+ZooKeeper JMX enabled by default
+Using config: /conf/zoo.cfg
+Client port found: 2181. Client address: localhost. Client SSL: false.
+Mode: follower
+$ zkServer.sh status (zk2)
+ZooKeeper JMX enabled by default
+Using config: /conf/zoo.cfg
+Client port found: 2181. Client address: localhost. Client SSL: false.
+Mode: leader
+$ zkCli.sh: create /hw4-quorum-1797927479168101088 ok; get /hw4-quorum-1797927479168101088
+Created /hw4-quorum-1797927479168101088
+ok
+=== Остановка zk2, кворум потерян ===
+ Container vac-hw4-zk2-1 Stopping
+ Container vac-hw4-zk2-1 Stopped
+ZooKeeper JMX enabled by default
+Using config: /conf/zoo.cfg
+Client port found: 2181. Client address: localhost. Client SSL: false.
+Error contacting service. It is probably not running.
+$ zkCli.sh: get /hw4-quorum-1797927479168101088
+org.apache.zookeeper.ClientCnxn$EndOfStreamException: Unable to read additional data from server sessionid 0x0, likely server has closed socket
+KeeperErrorCode = ConnectionLoss for /hw4-quorum-1797927479168101088
+=== Восстановление трёх серверов ===
+ Container vac-hw4-zk3-1 Starting
+ Container vac-hw4-zk2-1 Starting
+ Container vac-hw4-zk3-1 Started
+ Container vac-hw4-zk2-1 Started
+$ zkServer.sh status (zk1)
+ZooKeeper JMX enabled by default
+Using config: /conf/zoo.cfg
+Client port found: 2181. Client address: localhost. Client SSL: false.
+Mode: follower
+$ zkServer.sh status (zk2)
+ZooKeeper JMX enabled by default
+Using config: /conf/zoo.cfg
+Client port found: 2181. Client address: localhost. Client SSL: false.
+Mode: leader
+$ zkServer.sh status (zk3)
+ZooKeeper JMX enabled by default
+Using config: /conf/zoo.cfg
+Client port found: 2181. Client address: localhost. Client SSL: false.
+Mode: follower
+$ zkCli.sh (клиент A): create -e /hw4-ephemeral-1797927515190542470 probe
+Created /hw4-ephemeral-1797927515190542470
+$ zkCli.sh (клиент B): stat /hw4-ephemeral-1797927515190542470
+ephemeralOwner = 0x1001e7bf9ee0000
+$ zkCli.sh (клиент A): quit
+$ zkCli.sh (клиент B): stat /hw4-ephemeral-1797927515190542470
+Node does not exist: /hw4-ephemeral-1797927515190542470

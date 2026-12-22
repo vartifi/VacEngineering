@@ -1,0 +1,17 @@
+INFO Connecting to 127.0.0.1(127.0.0.1):22181, use_ssl: False
+INFO Zookeeper connection established, state: CONNECTED
+LEADER primary эпоха=1 monotonic_ns=511296225849771
+CHECKPOINT чанков=0 offset=0 вакансий=0
+INFO Found credentials in environment variables.
+PAUSE_READY чанков=20 offset=5241795
+WARNING Connection dropped: socket connection broken
+WARNING Transition to CONNECTING
+INFO Zookeeper connection lost
+INFO Zookeeper session closed, state: CLOSED
+INFO Connecting to 127.0.0.1(127.0.0.1):22183, use_ssl: False
+INFO Zookeeper connection established, state: CONNECTED
+CHECKPOINT отклонён: старая эпоха, считаю локально
+RESULT вакансий=191 пар=1711 вхождений=3643
+primary отклонён: BadVersionError, эпоха=1
+INFO Closing connection to 127.0.0.1:22183
+INFO Zookeeper session closed, state: CLOSED
