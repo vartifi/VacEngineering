@@ -1,0 +1,5 @@
+%4|1798032025.364|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker 127.0.0.1:39192/1: Broker: Coordinator load in progress: retrying
+Silver: 5567 вакансий; отобрано 150; пропущено повторов описаний: 5
+Первая: 2024-09-14 vacancy_id=107278654
+Последняя: 2024-09-13 vacancy_id=94757747
+2026-12-23T13:20:30.416+00:00 Kafka подтвердила 150 сообщений в vacancies

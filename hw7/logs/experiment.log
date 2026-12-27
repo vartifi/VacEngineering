@@ -1,0 +1,22 @@
+2026-12-23T13:20:52+00:00 Сервис обрабатывает сообщения
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID
+hw7-decision    vacancies       0          21              150             129             rdkafka-29300726-72b2-43b0-8e01-619d86b2dd9b /172.24.0.1     rdkafka
+2026-12-23T13:21:47+00:00 SIGKILL сервиса решений, код выхода -9
+2026-12-23T13:21:47+00:00 После остановки
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID
+hw7-decision    vacancies       0          75              150             75              rdkafka-29300726-72b2-43b0-8e01-619d86b2dd9b /172.24.0.1     rdkafka
+2026-12-23T13:23:47+00:00 Запуск с той же группой, пауза 120.0 с
+2026-12-23T13:23:49+00:00 После возобновления
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID
+hw7-decision    vacancies       0          77              150             73              rdkafka-cc323156-52c6-4d76-bdeb-914f1d6950a3 /172.24.0.1     rdkafka
+2026-12-23T13:25:04+00:00 Все ответы записаны
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID
+hw7-decision    vacancies       0          150             150             0               rdkafka-cc323156-52c6-4d76-bdeb-914f1d6950a3 /172.24.0.1     rdkafka
+Фаза 1: 75 ответов, интервал между первым и последним 74.833 с
+Фаза 2: 75 ответов, интервал между первым и последним 74.778 с
+Скорость без паузы: 59.35 вакансий/мин
+Скорость с паузой: 32.94 вакансий/мин

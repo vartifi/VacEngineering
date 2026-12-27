@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "vacancies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vacancy_id", "name", "description", "sent_at"],
+      "properties": {
+        "vacancy_id": {"type": "integer"},
+        "name": {"type": "string"},
+        "description": {"type": "string"},
+        "sent_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "answers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vacancy_id", "grade", "work_format", "model", "answered_at"],
+      "properties": {
+        "vacancy_id": {"type": "integer"},
+        "grade": {"enum": ["junior", "middle", "senior", "lead", "unknown"]},
+        "work_format": {"enum": ["офис", "гибрид", "удалённо", "не указано"]},
+        "model": {"type": "string"},
+        "answered_at": {"type": "string", "format": "date-time"}
+      }
+    }
+  }
+}

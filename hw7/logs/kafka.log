@@ -1,0 +1,8 @@
+NAME              IMAGE                COMMAND                  SERVICE   CREATED              STATUS              PORTS
+vac-hw7-kafka-1   apache/kafka:4.1.1   "/__cacert_entrypoin…"   kafka     About a minute ago   Up About a minute   9092/tcp, 127.0.0.1:39192->39192/tcp
+Created topic vacancies.
+Created topic answers.
+Topic: answers	TopicId: Xezm8DLeSjyua3ogwKDlwQ	PartitionCount: 1	ReplicationFactor: 1	Configs: min.insync.replicas=1
+	Topic: answers	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+Topic: vacancies	TopicId: 8vCnVtl5T-WUi_PBsnY8uQ	PartitionCount: 1	ReplicationFactor: 1	Configs: min.insync.replicas=1
+	Topic: vacancies	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
